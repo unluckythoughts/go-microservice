@@ -21,6 +21,9 @@ type User struct {
 	GoogleAvatar         string    `gorm:"column:google_avatar" json:"google_avatar,omitempty"`
 	GoogleRefreshToken   string    `gorm:"column:google_refresh_token" json:"-"`
 	GoogleTokenExpiresAt time.Time `gorm:"column:google_token_expires_at" json:"-"`
+	// Apple OAuth fields
+	AppleID           string `gorm:"column:apple_id;index" json:"-"`
+	AppleRefreshToken string `gorm:"column:apple_refresh_token" json:"-"`
 }
 
 func (User) TableName() string {
@@ -86,12 +89,16 @@ type GoogleOAuthRequest struct {
 	RedirectURI string `json:"redirect_uri" valid:"required~redirect URI is required"`
 }
 
-// AppleOAuthRequest represents the request for Apple OAuth login
-// type appleOAuthRequest struct {
-// 	Code        string `json:"code" valid:"required~authorization code is required"`
-// 	RedirectURI string `json:"redirect_uri" valid:"required~redirect URI is required"`
-// 	IDToken     string `json:"id_token" valid:"required~ID token is required"`
-// }
+// AppleOAuthRequest represents the request for Sign in with Apple login
+type AppleOAuthRequest struct {
+	Code string `json:"code" valid:"required~authorization code is required"`
+	// RedirectURI must match the one used in the web authorization request; leave empty for native apps
+	RedirectURI string `json:"redirect_uri"`
+	// Nonce, if set, must match the nonce claim in Apple's id_token
+	Nonce string `json:"nonce"`
+	// Name is only provided by Apple on the first authorization; forward it from the client
+	Name string `json:"name"`
+}
 
 // GoogleUserInfo represents the user info from Google OAuth
 type googleUserInfo struct {

@@ -118,7 +118,7 @@ func (s *Service) GetUserByID(id uint) (*User, error) {
 		return nil, err
 	}
 
-	utils.ClearValues(&user, "Password", "GoogleID")
+	utils.ClearValues(&user, "Password", "GoogleID", "AppleID")
 	return &user, nil
 }
 
@@ -132,7 +132,7 @@ func (s *Service) GetUserByEmail(email string) (*User, error) {
 		}
 		return nil, err
 	}
-	utils.ClearValues(&user, "Password", "GoogleID")
+	utils.ClearValues(&user, "Password", "GoogleID", "AppleID")
 	return &user, nil
 }
 
@@ -146,7 +146,7 @@ func (s *Service) GetUserByMobile(mobile string) (*User, error) {
 		}
 		return nil, err
 	}
-	utils.ClearValues(&user, "Password", "GoogleID")
+	utils.ClearValues(&user, "Password", "GoogleID", "AppleID")
 	return &user, nil
 }
 
@@ -154,7 +154,7 @@ func (s *Service) GetUserByMobile(mobile string) (*User, error) {
 func (s *Service) GetAllUsers(offset, limit int) ([]User, error) {
 	var users []User
 	err := s.db.Offset(offset).Limit(limit).Find(&users).Error
-	utils.ClearValues(&users, "Password", "GoogleID")
+	utils.ClearValues(&users, "Password", "GoogleID", "AppleID")
 	return users, err
 }
 
@@ -198,7 +198,7 @@ func (s *Service) UpdateMobileVerified(id uint, verified bool) error {
 // UpdateUserPartial updates specific fields of a user
 func (s *Service) UpdateUserPartial(id uint, updates any) error {
 	filteredUpdates := make(map[string]any)
-	utils.FilterDBUpdates(updates, &filteredUpdates, "Password", "GoogleID")
+	utils.FilterDBUpdates(updates, &filteredUpdates, "Password", "GoogleID", "AppleID")
 	result := s.db.Model(&User{}).Where("id = ?", id).Updates(filteredUpdates)
 	if result.Error != nil {
 		return result.Error
@@ -269,7 +269,7 @@ func (s *Service) GetUserByGoogleID(googleID string) (*User, error) {
 		}
 		return nil, err
 	}
-	utils.ClearValues(&user, "Password", "GoogleID")
+	utils.ClearValues(&user, "Password", "GoogleID", "AppleID")
 	return &user, nil
 }
 
@@ -322,7 +322,7 @@ func (s *Service) VerifyUserPasswordByEmail(email string, password Password) (*U
 		return nil, false, err
 	}
 
-	utils.ClearValues(&user, "Password", "VerifyToken", "TokenExpiresAt", "GoogleID")
+	utils.ClearValues(&user, "Password", "VerifyToken", "TokenExpiresAt", "GoogleID", "AppleID")
 	return &user, isValid, nil
 }
 
@@ -342,7 +342,7 @@ func (s *Service) VerifyUserPasswordByMobile(mobile string, password Password) (
 		return nil, false, err
 	}
 
-	utils.ClearValues(&user, "Password", "VerifyToken", "TokenExpiresAt", "GoogleID")
+	utils.ClearValues(&user, "Password", "VerifyToken", "TokenExpiresAt", "GoogleID", "AppleID")
 	return &user, isValid, nil
 }
 

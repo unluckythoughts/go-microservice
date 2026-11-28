@@ -26,6 +26,7 @@ type Service struct {
 	userRoles                map[Role]string
 	defaultMobileCountryCode string
 	GoogleOauthConfig        oauth2.Config
+	appleOAuth               *appleOAuth
 }
 
 type Options struct {
@@ -65,6 +66,19 @@ type Options struct {
 		ClientID     string `env:"CLIENT_ID"`
 		ClientSecret string `env:"CLIENT_SECRET"`
 	} `envPrefix:"AUTH_GOOGLE_"`
+
+	// AppleOauth contains the configuration for Sign in with Apple.
+	// All fields are required to enable it.
+	AppleOauth struct {
+		// TeamID is the Apple Developer Team ID
+		TeamID string `env:"TEAM_ID"`
+		// ClientID is the Services ID (web) or bundle ID (native apps)
+		ClientID string `env:"CLIENT_ID"`
+		// KeyID is the ID of the Sign in with Apple private key
+		KeyID string `env:"KEY_ID"`
+		// PrivateKey is the PEM contents of the .p8 key file (escaped "\n" newlines are accepted)
+		PrivateKey string `env:"PRIVATE_KEY"`
+	} `envPrefix:"AUTH_APPLE_"`
 }
 
 func getOptions(override Options) Options {
@@ -110,6 +124,11 @@ func getOptions(override Options) Options {
 		opts.GoogleOauth.ClientSecret = override.GoogleOauth.ClientSecret
 	}
 
+	if override.AppleOauth.TeamID != "" && override.AppleOauth.ClientID != "" &&
+		override.AppleOauth.KeyID != "" && override.AppleOauth.PrivateKey != "" {
+		opts.AppleOauth = override.AppleOauth
+	}
+
 	opts.IgnoreRoutes = override.IgnoreRoutes
 	opts.UserRoles = override.UserRoles
 
@@ -146,6 +165,15 @@ func New(override Options) *Service {
 				"https://www.googleapis.com/auth/userinfo.profile",
 			},
 			Endpoint: google.Endpoint,
+		}
+	}
+
+	if a := opts.AppleOauth; a.TeamID != "" && a.ClientID != "" && a.KeyID != "" && a.PrivateKey != "" {
+		apple, err := newAppleOAuth(a.TeamID, a.ClientID, a.KeyID, a.PrivateKey)
+		if err != nil {
+			s.l.Error("Sign in with Apple disabled", zap.Error(err))
+		} else {
+			s.appleOAuth = apple
 		}
 	}
 
