@@ -63,7 +63,11 @@ func (s *Service) getUserDataFromAuthHeader(headerValue string) (uint, error) {
 	headerValue = strings.TrimPrefix(headerValue, "Bearer ")
 
 	// Reject tokens that have been explicitly invalidated (e.g. logged out)
-	if s.isTokenInvalidated(headerValue) {
+	invalidated, err := s.isTokenInvalidated(headerValue)
+	if err != nil {
+		return 0, fmt.Errorf("error checking token invalidation: %w", err)
+	}
+	if invalidated {
 		return 0, fmt.Errorf("token has been invalidated")
 	}
 

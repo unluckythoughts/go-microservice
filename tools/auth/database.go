@@ -360,3 +360,30 @@ func (s *Service) ChangeUserPassword(userID uint, oldPassword, newPassword Passw
 	// Update with new password
 	return s.UpdateUserPassword(userID, newPassword)
 }
+
+// TokenExpired records the given JWT hash / jti in the expiry_tokens table so it is
+// treated as expired (e.g. on logout). expires_at should be the token's own expiry,
+// after which the row can be cleaned up. Saving an existing hash updates its expiry.
+func (s *Service) TokenExpired(tokenHash string, expires_at time.Time) error {
+	return s.db.Save(&ExpiryToken{
+		ID:        tokenHash,
+		ExpiresAt: expires_at,
+	}).Error
+}
+
+// IsTokenExpired check if given jwt token hash / jti in the expiry_tokens table
+func (s *Service) IsTokenExpired(tokenHash string) (bool, error) {
+	if tokenHash == "" {
+		return false, nil
+	}
+
+	var count int64
+	err := s.db.Model(&ExpiryToken{}).
+		Where("id = ?", tokenHash).
+		Count(&count).Error
+	if err != nil {
+		return false, err
+	}
+
+	return count > 0, nil
+}

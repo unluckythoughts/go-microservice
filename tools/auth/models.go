@@ -44,6 +44,15 @@ func (Verify) TableName() string {
 	return "verify"
 }
 
+type ExpiryToken struct {
+	ID        string    `gorm:"column:id;primaryKey;size:64" json:"-"` // SHA-256 hex of the token, or its jti
+	ExpiresAt time.Time `gorm:"column:expires_at;not null;index" json:"-"`
+}
+
+func (ExpiryToken) TableName() string {
+	return "expiry_tokens"
+}
+
 type LoginResponse struct {
 	Token     string `json:"token"`
 	CSRFToken string `json:"csrf_token"`
