@@ -371,6 +371,28 @@ func (s *Service) TokenExpired(tokenHash string, expires_at time.Time) error {
 	}).Error
 }
 
+// DeleteExpiredTokens removes rows from expiry_tokens whose JWT has naturally expired
+// and returns the number of rows deleted.
+func (s *Service) DeleteExpiredTokens() (int64, error) {
+	result := s.db.Where("expires_at < ?", time.Now()).Delete(&ExpiryToken{})
+	return result.RowsAffected, result.Error
+}
+
+// cleanupExpiredTokensAsync deletes expired tokens in the background.
+// It is a no-op if a cleanup is already in progress.
+func (s *Service) cleanupExpiredTokensAsync() {
+	if !s.cleanupRunning.CompareAndSwap(false, true) {
+		return
+	}
+
+	go func() {
+		defer s.cleanupRunning.Store(false)
+		if _, err := s.DeleteExpiredTokens(); err != nil {
+			s.l.Sugar().Warnw("failed to delete expired tokens", "error", err)
+		}
+	}()
+}
+
 // IsTokenExpired check if given jwt token hash / jti in the expiry_tokens table
 func (s *Service) IsTokenExpired(tokenHash string) (bool, error) {
 	if tokenHash == "" {

@@ -2,6 +2,7 @@ package auth
 
 import (
 	"fmt"
+	"sync/atomic"
 	"time"
 
 	"github.com/go-redis/redis/v8"
@@ -27,6 +28,8 @@ type Service struct {
 	defaultMobileCountryCode string
 	GoogleOauthConfig        oauth2.Config
 	appleOAuth               *appleOAuth
+	// cleanupRunning guards against overlapping expired-token cleanups
+	cleanupRunning atomic.Bool
 }
 
 type Options struct {

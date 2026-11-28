@@ -23,6 +23,9 @@ func (s *Service) LogoutHandler(r web.Request) (any, error) {
 		}
 	}
 
+	// Purge naturally expired revocation entries without blocking the response
+	s.cleanupExpiredTokensAsync()
+
 	// Clear the session and invalidate the cookie
 	err := r.GetContext().ClearSession()
 	if err != nil {
