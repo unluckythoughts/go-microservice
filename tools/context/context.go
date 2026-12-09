@@ -126,13 +126,13 @@ func (c *ctx) PutSessionValue(key string, value any) error {
 	}
 	session.Values[key] = value
 
-	c.Context = context.WithValue(c, sessionContextKey, session)
+	c.Context = context.WithValue(c.Context, sessionContextKey, session)
 
 	return nil
 }
 
 func (c *ctx) SetSession(session *sessions.Session) {
-	c.Context = context.WithValue(c, sessionContextKey, session)
+	c.Context = context.WithValue(c.Context, sessionContextKey, session)
 }
 
 func (c *ctx) GetSession() *sessions.Session {
@@ -154,6 +154,6 @@ func (c *ctx) ClearSession() error {
 	}
 	// Set MaxAge to -1 to delete the cookie
 	session.Options.MaxAge = -1
-	c.Context = context.WithValue(c, sessionContextKey, session)
+	c.Context = context.WithValue(c.Context, sessionContextKey, session)
 	return nil
 }
